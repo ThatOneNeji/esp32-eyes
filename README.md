@@ -77,6 +77,36 @@ pio device monitor       # Serial monitor (115200 baud, over the USB-C port)
 ```
 Or open the folder in VS Code with the PlatformIO extension and use its toolbar buttons.
 
+## Power Consumption
+
+Measured with a UM34C USB power meter at the board's USB-C input (~5.2 V), with the eyes animating normally. Runtime estimates assume a 1200 mAh LiPo with 80% of its rated capacity usable, and roughly the same current drawn from the battery as from USB.
+
+| Setting                                           | Frame rate | Current     | Est. runtime |
+|---------------------------------------------------|------------|-------------|--------------|
+| Unlimited fps, 240 MHz CPU, full backlight        | ~55 fps    | 70.5 mA     | ~13.6 h      |
+| 30 fps cap                                        | 30 fps     | 66.8 mA     | ~14.4 h      |
+| 30 fps cap + 80 MHz CPU                           | 30 fps     | 61.1 mA     | ~15.7 h      |
+| 30 fps cap + 80 MHz CPU + backlight 128/255 (default) | 30 fps | **42.9 mA** | **~22 h**    |
+
+The defaults in `include/DisplayConfig.h` use the last row. To tune them, change:
+
+ - **`TARGET_FPS`:** maximum frame rate (0 = unlimited). Animations are timed by the clock, so a lower rate only makes motion less smooth, not slower.
+ - **`CPU_FREQ_MHZ`:** CPU clock (240, 160 or 80; 0 = default). At 80 MHz the face still holds 30 fps.
+ - **`TFT_BRIGHTNESS`:** backlight level 0–255 (PWM on the BLK pin). This is the biggest power saving.
+ - **`REPORT_FPS`:** set to 1 to print the actual frame rate to the serial monitor every 5 seconds.
+
+### Measuring it yourself
+
+`tools/um34c_logger.py` reads a UM34C meter over Bluetooth and prints voltage, current, power and a battery runtime estimate. It needs only Python 3 on Linux (no extra packages). Pair the meter first (`bluetoothctl pair <address>`, PIN 1234), then:
+
+```
+python3 tools/um34c_logger.py -a <meter address>                # run until Ctrl+C, then print a summary
+python3 tools/um34c_logger.py -a <meter address> -d 300 -o run.csv  # 5 minutes, also save a CSV
+python3 tools/um34c_logger.py --help                            # battery size, interval and other options
+```
+
+The meter reports about once per second in 1 mA steps, so it shows the average draw but misses short spikes (for example from Wi-Fi, if you add it).
+
 ## Software Component Structure
 
 - *Face* is the core object, consisting of left and right eye components, behaviour, expression, a look assistant, and a blink assistant. The outputs of these components are chained together to create the display on each frame:

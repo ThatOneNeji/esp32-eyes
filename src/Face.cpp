@@ -32,7 +32,7 @@ Face::Face(uint16_t screenWidth, uint16_t screenHeight, uint16_t eyeSize)
   gfx->flush();
 #ifdef TFT_BLK
   pinMode(TFT_BLK, OUTPUT);
-  digitalWrite(TFT_BLK, HIGH);
+  analogWrite(TFT_BLK, TFT_BRIGHTNESS);
 #endif
 
 	Width = screenWidth;

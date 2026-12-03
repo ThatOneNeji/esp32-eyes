@@ -33,6 +33,17 @@
   #define SCREEN_HEIGHT TFT_NATIVE_HEIGHT
 #endif
 
+// Power tuning
+// Max frames per second (0 = redraw as fast as possible). Animations are time-based,
+// so a lower rate only makes motion less smooth, not slower.
+#define TARGET_FPS 30
+// CPU clock in MHz (ESP32-C5: 240, 160, 80). 0 = leave at default.
+#define CPU_FREQ_MHZ 80
+// Backlight brightness 0-255 via PWM on TFT_BLK (255 = fully on)
+#define TFT_BRIGHTNESS 128
+// Print the actual frame rate to Serial every 5 seconds
+#define REPORT_FPS 0
+
 // RGB565 colours
 #define EYE_COLOR 0x001F  // blue
 #define BG_COLOR  0x0000  // black

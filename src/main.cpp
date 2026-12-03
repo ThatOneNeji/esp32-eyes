@@ -15,6 +15,9 @@
 Face *face;
 
 void setup(void) {
+#if CPU_FREQ_MHZ > 0
+  setCpuFrequencyMhz(CPU_FREQ_MHZ);
+#endif
   Serial.begin(115200);
   Serial.println(__FILE__ " " __DATE__);
 
@@ -44,6 +47,25 @@ void setup(void) {
 }
 
 void loop() {
+  static uint32_t lastFrame = 0;
+#if TARGET_FPS > 0
+  // Sleep until the next frame is due; the CPU idles during delay()
+  const uint32_t framePeriod = 1000 / TARGET_FPS;
+  uint32_t sinceLast = millis() - lastFrame;
+  if (sinceLast < framePeriod) delay(framePeriod - sinceLast);
+#endif
+  lastFrame = millis();
+
   // Update the face!
   face->Update();
+
+#if REPORT_FPS
+  static uint32_t frames = 0, windowStart = millis();
+  frames++;
+  if (millis() - windowStart >= 5000) {
+    Serial.printf("fps: %.1f  cpu: %lu MHz\n", frames * 1000.0f / (millis() - windowStart), getCpuFrequencyMhz());
+    frames = 0;
+    windowStart = millis();
+  }
+#endif
 }
