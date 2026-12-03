@@ -1,0 +1,3 @@
+# Kept here as well as in the root .gitignore, which the PlatformIO
+# VS Code extension sometimes rewrites
+secrets.h

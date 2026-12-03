@@ -61,11 +61,15 @@ This fork is set up as a [PlatformIO](https://platformio.org/) project rather th
 ```text
 platformio.ini   # Board, framework and library dependencies
 src/             # main.cpp (formerly esp32-eyes.ino) and the library .cpp files
-include/         # Header files (.h / .hpp); display settings in DisplayConfig.h
+include/         # Header files (.h / .hpp); display settings in DisplayConfig.h,
+                 # Wi-Fi credentials in secrets.h (not in git, see below)
+tools/           # Helper scripts (UM34C power logger)
 doc/             # Images and schematic
 ```
 
-The ESP32-C5 needs Arduino-ESP32 core 3.3 or newer, which the official PlatformIO `espressif32` platform doesn't provide. `platformio.ini` therefore uses the community [pioarduino](https://github.com/pioarduino/platform-espressif32) platform with the `esp32-c5-devkitc-1` board definition. The display is driven by [GFX Library for Arduino](https://github.com/moononournation/Arduino_GFX). The platform and library are downloaded automatically on the first build.
+The ESP32-C5 needs Arduino-ESP32 core 3.3 or newer, which the official PlatformIO `espressif32` platform doesn't provide. `platformio.ini` therefore uses the community [pioarduino](https://github.com/pioarduino/platform-espressif32) platform with the `esp32-c5-devkitc-1` board definition. The display is driven by [GFX Library for Arduino](https://github.com/moononournation/Arduino_GFX). The platform and libraries are downloaded automatically on the first build.
+
+The project uses the `min_spiffs.csv` partition layout: two 1.875 MB firmware slots, one for the running firmware and one for over-the-air updates, in place of the default 1.25 MB slots, which the Wi-Fi stack no longer fits in.
 
 Each frame is drawn into a full-screen off-screen buffer (about 43 KB) and sent to the display in one transfer, which avoids flicker.
 
@@ -79,6 +83,29 @@ pio device monitor       # Serial monitor (115200 baud, over the USB-C port)
 
 Or open the folder in VS Code with the PlatformIO extension and use its toolbar buttons.
 
+## Wi-Fi, OTA Updates and Web View
+
+When given Wi-Fi credentials, the board joins your network in the background (the eyes start straight away and it reconnects by itself if the network drops) and then offers:
+
+- **Over-the-air (OTA) updates:** flash new firmware over Wi-Fi, protected by a password. The screen shows a progress bar during the update.
+- **Web view:** `http://esp32-eyes.local/` shows a live copy of the screen in your browser. The board sends the screen over a WebSocket at 10 fps, 1 bit per pixel (about 2.7 KB per frame), and only while a page is open.
+
+### Setup
+
+1. Copy `include/secrets.example.h` to `include/secrets.h` and fill in your Wi-Fi network name, Wi-Fi password and an OTA password of your choice. `secrets.h` is ignored by git, so your credentials stay on your machine. Without it, the project still builds (with a warning) and the eyes run offline.
+2. Flash once over USB: `pio run -t upload`. This first flash must be over USB because the flash layout changed, and OTA can't change it.
+3. Watch the serial monitor (`pio device monitor`) for `Wi-Fi: connected, IP ...`.
+
+### Updating over Wi-Fi
+
+The `firebeetle2_esp32c5_ota` environment uploads to `esp32-eyes.local`. Pass the OTA password from `secrets.h` in an environment variable:
+
+```bash
+ESP32_EYES_OTA_PASSWORD='your-ota-password' pio run -e firebeetle2_esp32c5_ota -t upload
+```
+
+A plain `pio run -t upload` still uses USB. If `.local` names don't resolve on your network, use the board's IP address: set `upload_port` in the OTA environment, and open `http://<ip>/` for the web view. To change the name, set `DEVICE_HOSTNAME` in `secrets.h` and `upload_port` in `platformio.ini`.
+
 ## Power Consumption
 
 Measured with a UM34C USB power meter at the board's USB-C input (~5.2 V), with the eyes animating normally. Runtime estimates assume a 1200 mAh LiPo with 80% of its rated capacity usable, and roughly the same current drawn from the battery as from USB.
@@ -89,6 +116,8 @@ Measured with a UM34C USB power meter at the board's USB-C input (~5.2 V), with 
 | 30 fps cap | 30 fps | 66.8 mA | ~14.4 h |
 | 30 fps cap + 80 MHz CPU | 30 fps | 61.1 mA | ~15.7 h |
 | 30 fps cap + 80 MHz CPU + backlight 128/255 | 30 fps | **42.9 mA** | **~22 h** |
+
+These measurements were taken without Wi-Fi. Wi-Fi (enabled when `include/secrets.h` exists) will add to the draw, and more while the web view is open; this hasn't been measured yet.
 
 The defaults in `include/DisplayConfig.h` are a 30 fps cap, backlight 128/255 and a **160 MHz** CPU rather than 80 MHz (see below), which should land a few mA above the last row (not yet measured). To tune them, change:
 

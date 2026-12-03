@@ -4,12 +4,15 @@
  *
  * Fork setup: DFRobot FireBeetle 2 ESP32-C5 + 2.25" 76x284 ST7789 SPI TFT.
  * No input controls: the eyes look around, blink and change emotion on their own.
+ * Optional Wi-Fi, OTA updates and web view: see include/secrets.example.h.
  * Display pins and colours are in include/DisplayConfig.h.
  ****************************************************/
 
 #include <Arduino.h>
 // Defines all face functionality
 #include "Face.h"
+// Wi-Fi, OTA updates and web view (settings in include/secrets.h)
+#include "EyesNetwork.h"
 
 // GLOBALS
 Face *face;
@@ -44,6 +47,9 @@ void setup(void) {
 
   // Automatically choose a new random direction to look
   face->RandomLook = true;
+
+  // Connect to Wi-Fi in the background; the eyes run while it connects
+  NetworkBegin();
 }
 
 void loop() {
@@ -58,6 +64,8 @@ void loop() {
 
   // Update the face!
   face->Update();
+  // OTA requests and web view frames
+  NetworkLoop();
 
 #if REPORT_FPS
   static uint32_t frames = 0, windowStart = millis();
