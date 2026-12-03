@@ -37,8 +37,10 @@
 // Max frames per second (0 = redraw as fast as possible). Animations are time-based,
 // so a lower rate only makes motion less smooth, not slower.
 #define TARGET_FPS 30
-// CPU clock in MHz (ESP32-C5: 240, 160, 80). 0 = leave at default.
-#define CPU_FREQ_MHZ 80
+// CPU clock in MHz (ESP32-C5: 240, 160, 80). 0 = leave at default (240).
+// Avoid 80: while an 80 MHz app is running, `pio run -t upload` can't reset the board
+// into download mode, so every upload needs BOOT + RST by hand. 160 still uploads normally.
+#define CPU_FREQ_MHZ 160
 // Backlight brightness 0-255 via PWM on TFT_BLK (255 = fully on)
 #define TFT_BRIGHTNESS 128
 // Print the actual frame rate to Serial every 5 seconds

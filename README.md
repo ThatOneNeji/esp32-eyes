@@ -88,12 +88,12 @@ Measured with a UM34C USB power meter at the board's USB-C input (~5.2 V), with 
 | Unlimited fps, 240 MHz CPU, full backlight | ~55 fps | 70.5 mA | ~13.6 h |
 | 30 fps cap | 30 fps | 66.8 mA | ~14.4 h |
 | 30 fps cap + 80 MHz CPU | 30 fps | 61.1 mA | ~15.7 h |
-| 30 fps cap + 80 MHz CPU + backlight 128/255 (default) | 30 fps | **42.9 mA** | **~22 h** |
+| 30 fps cap + 80 MHz CPU + backlight 128/255 | 30 fps | **42.9 mA** | **~22 h** |
 
-The defaults in `include/DisplayConfig.h` use the last row. To tune them, change:
+The defaults in `include/DisplayConfig.h` are a 30 fps cap, backlight 128/255 and a **160 MHz** CPU rather than 80 MHz (see below), which should land a few mA above the last row (not yet measured). To tune them, change:
 
 - **`TARGET_FPS`:** maximum frame rate (0 = unlimited). Animations are timed by the clock, so a lower rate only makes motion less smooth, not slower.
-- **`CPU_FREQ_MHZ`:** CPU clock (240, 160 or 80; 0 = default). At 80 MHz the face still holds 30 fps.
+- **`CPU_FREQ_MHZ`:** CPU clock (240, 160 or 80; 0 = default 240). The face holds 30 fps even at 80 MHz, but **avoid 80 MHz**: while an 80 MHz app is running, `pio run -t upload` can't reset the board into download mode, and every upload needs the manual BOOT + RST sequence. At 160 and 240 MHz uploads work normally (an occasional "Write timeout" error goes away if you run the upload again).
 - **`TFT_BRIGHTNESS`:** backlight level 0–255 (PWM on the BLK pin). This is the biggest power saving.
 - **`REPORT_FPS`:** set to 1 to print the actual frame rate to the serial monitor every 5 seconds.
 
