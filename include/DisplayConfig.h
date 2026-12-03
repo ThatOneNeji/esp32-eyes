@@ -21,7 +21,7 @@
 // 0 = portrait, 1 = landscape, 2 = portrait flipped, 3 = landscape flipped
 #define TFT_ROTATION 1
 // Most of these panels are IPS and need colour inversion; set to false if colours look inverted
-#define TFT_IPS true
+#define TFT_IPS false
 #define TFT_SPI_SPEED 40000000
 
 // Size after rotation (what the face is drawn on)
@@ -34,7 +34,7 @@
 #endif
 
 // RGB565 colours
-#define EYE_COLOR 0xFFFF  // white
+#define EYE_COLOR 0x001F  // blue
 #define BG_COLOR  0x0000  // black
 
 #endif

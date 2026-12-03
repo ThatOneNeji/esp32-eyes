@@ -40,7 +40,7 @@ No input controls are needed: the eyes look around, blink and change emotion on 
 All display settings live in `include/DisplayConfig.h`: pins, panel size, rotation, colours and SPI speed. If the picture is wrong:
 
  - **Image shifted, or a noisy strip along one edge:** adjust `TFT_COL_OFFSET` / `TFT_ROW_OFFSET` (default 82 / 18).
- - **Colours inverted:** set `TFT_IPS` to `false`.
+ - **Colours inverted (e.g. white background, yellow instead of blue):** flip `TFT_IPS` (`false` is correct for the panel this fork was tested with).
  - **Upside down:** set `TFT_ROTATION` to `3`.
  - **Blank screen with the backlight on:** check the wiring, or lower `TFT_SPI_SPEED`.
 
