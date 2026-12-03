@@ -5,6 +5,7 @@
  ****************************************************/
 
 // INCLUDES
+#include <Arduino.h>
 // Built-in Arduino I2C library
 #include <Wire.h>
 // Defines all face functionality

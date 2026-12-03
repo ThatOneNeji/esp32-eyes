@@ -22,6 +22,27 @@ Heavily based on <a href="https://github.com/luisllamasbinaburo/ESP32_Faces/">th
 
 <img src="https://github.com/playfultechnology/esp32-eyes/blob/main/doc/Schematic_ESP32-OLED-Eyes.png" />
 
+## Building with PlatformIO
+
+This fork is set up as a [PlatformIO](https://platformio.org/) project rather than an Arduino IDE sketch.
+
+```
+platformio.ini   # Board, framework and library dependencies
+src/             # main.cpp (formerly esp32-eyes.ino) and the library .cpp files
+include/         # Header files (.h / .hpp)
+doc/             # Images and schematic
+```
+
+The default environment targets a generic ESP32 (`board = esp32dev`) using the Arduino framework. The [U8g2](https://github.com/olikraus/u8g2) display library is listed in `lib_deps` and is downloaded automatically on the first build. If you use a different board, change the `board` setting in `platformio.ini`. The OLED's I2C pins (SCL=4, SDA=5 by default) are set in `src/Face.cpp`.
+
+Build, flash and monitor from the command line:
+```
+pio run                  # Build
+pio run -t upload        # Build and flash
+pio device monitor       # Serial monitor (115200 baud)
+```
+Or open the folder in VS Code with the PlatformIO extension and use its toolbar buttons.
+
 ## Software Component Structure
 
 - *Face* is the core object, consisting of left and right eye components, behaviour, expression, a look assistant, and a blink assistant. The outputs of these components are chained together to create the display on each frame:
