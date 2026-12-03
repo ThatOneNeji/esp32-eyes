@@ -15,8 +15,40 @@ Heavily based on <a href="https://github.com/luisllamasbinaburo/ESP32_Faces/">th
  - Mirrored left/right eye animations
  - Automatic or manual blink and look direction
 
-## Hardware Used
- - ESP32 with built-in OLED - https://www.aliexpress.com/item/4000065217965.html (though you can use pretty much any Arduino/ESP8266/ESP8266 and attach a generic I2C OLED)
+## Hardware Used (this fork)
+
+This fork has been ported from the original monochrome OLED setup to a colour TFT:
+
+ - [DFRobot FireBeetle 2 ESP32-C5 IoT Development Board](https://www.dfrobot.com/)
+ - 2.25" 76x284 ST7789 SPI TFT LCD module
+
+No input controls are needed: the eyes look around, blink and change emotion on their own.
+
+### Wiring
+
+| TFT pin | FireBeetle 2 ESP32-C5 |
+|---------|-----------------------|
+| GND     | GND                   |
+| VCC     | 3V3                   |
+| SCL     | GPIO 23 (SCK)         |
+| SDA     | GPIO 24 (MOSI)        |
+| RES     | GPIO 5                |
+| DC      | GPIO 6                |
+| CS      | GPIO 8                |
+| BLK     | GPIO 4                |
+
+All display settings live in `include/DisplayConfig.h`: pins, panel size, rotation, colours and SPI speed. If the picture is wrong:
+
+ - **Image shifted, or a noisy strip along one edge:** adjust `TFT_COL_OFFSET` / `TFT_ROW_OFFSET` (default 82 / 18).
+ - **Colours inverted:** set `TFT_IPS` to `false`.
+ - **Upside down:** set `TFT_ROTATION` to `3`.
+ - **Blank screen with the backlight on:** check the wiring, or lower `TFT_SPI_SPEED`.
+
+### Original project hardware
+
+The upstream project used an ESP32 with a built-in 128x64 SSD1306 OLED (via U8g2), 3 potentiometers and a joystick:
+
+ - ESP32 with built-in OLED - https://www.aliexpress.com/item/4000065217965.html
  - 3x linear potentiometers - https://www.aliexpress.com/item/1005005859787527.html
  - Joystick module - https://www.aliexpress.com/item/32901984938.html
 
@@ -29,17 +61,19 @@ This fork is set up as a [PlatformIO](https://platformio.org/) project rather th
 ```
 platformio.ini   # Board, framework and library dependencies
 src/             # main.cpp (formerly esp32-eyes.ino) and the library .cpp files
-include/         # Header files (.h / .hpp)
+include/         # Header files (.h / .hpp); display settings in DisplayConfig.h
 doc/             # Images and schematic
 ```
 
-The default environment targets a generic ESP32 (`board = esp32dev`) using the Arduino framework. The [U8g2](https://github.com/olikraus/u8g2) display library is listed in `lib_deps` and is downloaded automatically on the first build. If you use a different board, change the `board` setting in `platformio.ini`. The OLED's I2C pins (SCL=4, SDA=5 by default) are set in `src/Face.cpp`.
+The ESP32-C5 needs Arduino-ESP32 core 3.3 or newer, which the official PlatformIO `espressif32` platform doesn't provide. `platformio.ini` therefore uses the community [pioarduino](https://github.com/pioarduino/platform-espressif32) platform with the `esp32-c5-devkitc-1` board definition. The display is driven by [GFX Library for Arduino](https://github.com/moononournation/Arduino_GFX) (Arduino_GFX). The platform and library are downloaded automatically on the first build.
+
+Each frame is drawn into a full-screen off-screen buffer (about 43 KB) and sent to the display in one transfer, which avoids flicker.
 
 Build, flash and monitor from the command line:
 ```
 pio run                  # Build
 pio run -t upload        # Build and flash
-pio device monitor       # Serial monitor (115200 baud)
+pio device monitor       # Serial monitor (115200 baud, over the USB-C port)
 ```
 Or open the folder in VS Code with the PlatformIO extension and use its toolbar buttons.
 

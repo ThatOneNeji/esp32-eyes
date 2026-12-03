@@ -14,16 +14,26 @@ You should have received a copy of the GNU Affero General Public License along w
 #include "Face.h"
 #include "Common.h"
 
-U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset=*/ U8X8_PIN_NONE, /* clock=*/ 4, /* data= */ 5);
+// ST7789 TFT on hardware SPI (pins in DisplayConfig.h)
+static Arduino_DataBus *bus = new Arduino_HWSPI(TFT_DC, TFT_CS, TFT_SCK, TFT_MOSI, GFX_NOT_DEFINED);
+static Arduino_GFX *tft = new Arduino_ST7789(bus, TFT_RST, TFT_ROTATION, TFT_IPS,
+  TFT_NATIVE_WIDTH, TFT_NATIVE_HEIGHT,
+  TFT_COL_OFFSET, TFT_ROW_OFFSET, TFT_COL_OFFSET, TFT_ROW_OFFSET);
+// Full-screen framebuffer so each frame is sent in one go (no flicker)
+Arduino_Canvas *gfx = new Arduino_Canvas(SCREEN_WIDTH, SCREEN_HEIGHT, tft);
 
 Face::Face(uint16_t screenWidth, uint16_t screenHeight, uint16_t eyeSize) 
 	: LeftEye(*this), RightEye(*this), Blink(*this), Look(*this), Behavior(*this), Expression(*this) {
 
-  // Unlike almost every other Arduino library (and the I2C address scanner script etc.)
-  // u8g2 uses 8-bit I2C address, so we shift the 7-bit address left by one
-  u8g2.setI2CAddress(0x3C<<1);
-  u8g2.begin();
-  u8g2.clearBuffer();
+  if (!gfx->begin(TFT_SPI_SPEED)) {
+    Serial.println("Display init failed");
+  }
+  gfx->fillScreen(BG_COLOR);
+  gfx->flush();
+#ifdef TFT_BLK
+  pinMode(TFT_BLK, OUTPUT);
+  digitalWrite(TFT_BLK, HIGH);
+#endif
 
 	Width = screenWidth;
 	Height = screenHeight;
@@ -79,7 +89,7 @@ void Face::Update() {
 
 void Face::Draw() {
   // Clear the display
-  u8g2.clearBuffer();
+  gfx->fillScreen(BG_COLOR);
   // Draw left eye
 	LeftEye.CenterX = CenterX - EyeSize / 2 - EyeInterDistance;
 	LeftEye.CenterY = CenterY;
@@ -89,5 +99,5 @@ void Face::Draw() {
 	RightEye.CenterY = CenterY;
 	RightEye.Draw();
   // Transfer the redrawn buffer to the display
-  u8g2.sendBuffer();
+  gfx->flush();
 }
